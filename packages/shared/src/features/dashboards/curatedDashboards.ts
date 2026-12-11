@@ -111,18 +111,27 @@ function publishSections(
       2,
     );
     y += 2;
-    for (let index = 0; index < section.charts.length; index += 2) {
-      const row = section.charts.slice(index, index + 2);
-      const isNumber = row.every(
-        ({ definition }) =>
-          definition.kind === "multiQuery" &&
-          definition.config.display.chartType === "NUMBER",
-      );
-      const height = isNumber ? 3 : 6;
+    // Rows hold up to two charts. Number tiles never share a row with a
+    // chart, and a number tile without a partner spans the full width.
+    const isNumber = ({ definition }: Section["charts"][number]) =>
+      definition.kind === "multiQuery" &&
+      definition.config.display.chartType === "NUMBER";
+    let index = 0;
+    while (index < section.charts.length) {
+      const first = section.charts[index]!;
+      const second = section.charts[index + 1];
+      const row =
+        second && isNumber(second) === isNumber(first)
+          ? [first, second]
+          : [first];
+      const numberRow = isNumber(first);
+      const height = numberRow ? 3 : 6;
+      const width = numberRow ? 12 / row.length : 6;
       row.forEach(({ key: widgetKey, definition }, column) =>
-        add(widgetKey, definition, column * 6, 6, height),
+        add(widgetKey, definition, column * width, width, height),
       );
       y += height;
+      index += row.length;
     }
   }
   layouts.set(`${dashboardId}:${key.endsWith("-v4") ? "v4" : "v3"}`, {
@@ -198,6 +207,15 @@ function homeSections(v4: boolean): Section[] {
       content:
         "Compare models and token categories using the same dashboard filters. Each chart is independent: cost is measured in USD and usage in tokens. Click a legend item to hide or show it.",
       charts: [
+        item(
+          "total-cost",
+          chart(
+            "Total cost",
+            "Total cost of generation-like observations in USD.",
+            query("totalCost", "sum", [], generationFilters),
+            "NUMBER",
+          ),
+        ),
         item(
           "model-cost",
           chart(

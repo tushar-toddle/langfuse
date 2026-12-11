@@ -117,6 +117,9 @@ langfuse/
   - shared: `pnpm --filter @langfuse/shared run test <file>`
 - Full build: `pnpm run build`
 - Shared agent/worktree bootstrap: `bash scripts/agents/setup.sh`
+- Full local stack with seeded data (Docker infra, migrate/ClickHouse tools,
+  migrations, seed, built packages; rerunnable):
+  `bash scripts/agents/setup-local-stack.sh [--start]`
 - Worktree maintenance: `bash scripts/codex/maintenance.sh`
 - Install Playwright Chromium: `pnpm run playwright:install`
 

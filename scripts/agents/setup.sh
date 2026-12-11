@@ -25,7 +25,11 @@ if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
     rm -f "packages/in-app-agent-sandbox-runtime/.local-image-built"
   fi
 
-  pnpm turbo run build:docker-image --filter @repo/in-app-agent-sandbox-runtime --output-logs errors-only
+  # Only the in-app agent needs this image; a restricted network that cannot
+  # reach the image's package mirrors must not block the rest of the setup.
+  if ! pnpm turbo run build:docker-image --filter @repo/in-app-agent-sandbox-runtime --output-logs errors-only; then
+    echo "Warning: in-app agent sandbox image build failed; the in-app agent will be unavailable locally." >&2
+  fi
 else
   echo "Skipping local in-app agent sandbox image build because Docker is not available."
 fi
